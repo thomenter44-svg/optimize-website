@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Optimize — Automatisation pour l'immobilier</title>
+  <meta name="description" content="Optimize : cabinet de conseil en automatisation pour les agences, promoteurs et gestionnaires de biens. Gagnez du temps, réduisez vos coûts."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+:root {
+  --bg:        #06061a;
+  --bg-2:      #0a0a24;
+  --bg-3:      #100f2e;
+  --text:      #edecf8;
+  --muted:     #9d9bc4;
+  --faint:     #6f6d9a;
+  --violet:    #7c5cff;
+  --blue:      #4f86ff;
+  --accent:    #c8ff3d;
+  --grad: linear-gradient(118deg, var(--violet) 0%, var(--blue) 100%);
+  --glass:     rgba(255,255,255,0.045);
+  --glass-2:   rgba(255,255,255,0.07);
+  --stroke:    rgba(255,255,255,0.10);
+  --stroke-2:  rgba(255,255,255,0.16);
+  --maxw: 1180px;
+  --r:    20px;
+  --r-sm: 13px;
+  --ease: cubic-bezier(.22,.61,.36,1);
+  --fx: 1;
+  --font-head: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Manrope", system-ui, sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+.bg-field { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.bg-field .blob { position: absolute; border-radius: 50%; filter: blur(90px); opacity: calc(0.5 * var(--fx)); }
+.bg-field .b1 { width: 620px; height: 620px; top: -180px; left: -120px; background: radial-gradient(circle, var(--violet), transparent 68%); }
+.bg-field .b2 { width: 560px; height: 560px; top: 32%; right: -160px; background: radial-gradient(circle, var(--blue), transparent 68%); }
+.bg-field .b3 { width: 480px; height: 480px; bottom: -120px; left: 30%; background: radial-gradient(circle, #4a2fb0, transparent 70%); opacity: calc(.4*var(--fx)); }
+.bg-field .grain { position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.035) 1px, transparent 1px); background-size: 3px 3px; opacity: .6; }
+#root { position: relative; z-index: 1; }
+.wrap { width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 0 28px; }
+section { position: relative; }
+h1, h2, h3, h4 { font-family: var(--font-head); font-weight: 600; line-height: 1.04; letter-spacing: -.02em; }
+.eyebrow { font-family: var(--font-head); font-size: 13px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); display: inline-flex; align-items: center; gap: 9px; }
+.eyebrow::before { content: ""; width: 22px; height: 1.5px; background: var(--accent); display: inline-block; }
+.lead { color: var(--muted); font-size: clamp(16px, 1.4vw, 19px); max-width: 56ch; }
+.gradient-text { background: var(--grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+.btn { font-family: var(--font-head); font-weight: 600; font-size: 15.5px; border: 0; cursor: pointer; padding: 15px 26px; border-radius: 100px; display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; transition: transform .35s var(--ease), box-shadow .35s var(--ease), background .3s; position: relative; white-space: nowrap; }
+.btn-primary { background: var(--grad); box-shadow: 0 8px 30px -8px rgba(124,92,255,.7), inset 0 1px 0 rgba(255,255,255,.25); }
+.btn-primary:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 14px 44px -8px rgba(124,92,255,.85), inset 0 1px 0 rgba(255,255,255,.3); }
+.btn-ghost { background: var(--glass); border: 1px solid var(--stroke-2); color: var(--text); backdrop-filter: blur(10px); }
+.btn-ghost:hover { background: var(--glass-2); transform: translateY(-2px); }
+.btn .arrow { transition: transform .35s var(--ease); }
+.btn:hover .arrow { transform: translateX(4px); }
+.nav { position: fixed; top: 0; left: 0; right: 0; z-index: 50; transition: background .4s, border-color .4s, backdrop-filter .4s; border-bottom: 1px solid transparent; }
+.nav.scrolled { background: rgba(8,8,26,.72); backdrop-filter: blur(18px) saturate(140%); border-bottom: 1px solid var(--stroke); }
+.nav-inner { display: flex; align-items: center; justify-content: space-between; height: 76px; }
+.logo { display: flex; align-items: center; gap: 11px; font-family: var(--font-head); font-weight: 700; font-size: 21px; letter-spacing: -.02em; color: var(--text); text-decoration: none; }
+.logo .mark { width: 30px; height: 30px; border-radius: 9px; background: var(--grad); display: grid; place-items: center; position: relative; box-shadow: 0 4px 16px -4px rgba(124,92,255,.8); }
+.logo .mark::after { content:""; width: 11px; height: 11px; border-radius: 3px; background: var(--bg); }
+.logo .mark::before { content:""; position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); top: 7px; right: 7px; }
+.nav-links { display: flex; align-items: center; gap: 34px; }
+.nav-links a { color: var(--muted); text-decoration: none; font-size: 15px; font-weight: 500; transition: color .25s; }
+.nav-links a:hover { color: var(--text); }
+.nav .btn { padding: 11px 20px; font-size: 14.5px; }
+.nav-cta-wrap { display: flex; align-items: center; gap: 18px; }
+.burger { display: none; }
+.section-pad { padding: clamp(90px, 11vw, 150px) 0; }
+.section-head { max-width: 720px; margin-bottom: 56px; }
+.section-head h2 { font-size: clamp(34px, 4.4vw, 56px); margin: 18px 0 20px; }
+.hero { padding-top: 150px; padding-bottom: 90px; min-height: 100vh; display: flex; align-items: center; }
+.hero h1 { font-size: clamp(44px, 6.4vw, 88px); letter-spacing: -.035em; }
+.hero .sub { margin-top: 26px; }
+.hero-cta { display: flex; gap: 14px; margin-top: 40px; flex-wrap: wrap; }
+.hero-trust { margin-top: 46px; display: flex; align-items: center; gap: 22px; flex-wrap: wrap; color: var(--faint); font-size: 13.5px; }
+.hero-trust .stat { display: flex; flex-direction: column; }
+.hero-trust .stat b { font-family: var(--font-head); font-size: 26px; color: var(--text); font-weight: 600; letter-spacing: -.02em; }
+.hero-trust .divider { width: 1px; height: 34px; background: var(--stroke); }
+.badge-pill { display: inline-flex; align-items: center; gap: 9px; padding: 7px 15px 7px 9px; border-radius: 100px; background: var(--glass); border: 1px solid var(--stroke); backdrop-filter: blur(10px); font-size: 13.5px; color: var(--muted); margin-bottom: 28px; }
+.badge-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(200,255,61,.18); animation: pulse 2.4s infinite; }
+.badge-pill .tag { background: var(--glass-2); padding: 3px 9px; border-radius: 100px; color: var(--text); font-weight: 600; font-size: 12px; }
+@keyframes pulse { 0%,100%{ box-shadow: 0 0 0 4px rgba(200,255,61,.18);} 50%{ box-shadow: 0 0 0 7px rgba(200,255,61,.05);} }
+.hero-split { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; width: 100%; }
+.hero-center { text-align: center; display: flex; flex-direction: column; align-items: center; width: 100%; }
+.hero-center .lead { margin-left: auto; margin-right: auto; }
+.hero-center .hero-cta { justify-content: center; }
+.hero-center .hero-mock-wide { margin-top: 64px; width: 100%; }
+.hero-edito { width: 100%; }
+.hero-edito h1 { font-size: clamp(48px, 8vw, 116px); }
+.hero-edito .edito-row { display: grid; grid-template-columns: 1fr .8fr; gap: 50px; align-items: end; margin-top: 30px; }
+.mock { position: relative; border-radius: var(--r); background: linear-gradient(160deg, rgba(28,26,64,.9), rgba(12,12,34,.92)); border: 1px solid var(--stroke-2); box-shadow: 0 40px 90px -30px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.08); backdrop-filter: blur(16px); padding: 18px; overflow: hidden; }
+.mock::before { content:""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(120% 80% at 50% -10%, rgba(124,92,255,.22), transparent 60%); }
+.mock-top { display: flex; align-items: center; gap: 7px; padding: 4px 6px 14px; }
+.mock-top .dotrow { display: flex; gap: 6px; }
+.mock-top .dotrow i { width: 10px; height: 10px; border-radius: 50%; background: var(--stroke-2); display: block; }
+.mock-top .title { margin-left: 10px; font-size: 12px; color: var(--faint); font-family: var(--font-head); }
+.mock-top .live { margin-left: auto; font-size: 11px; color: var(--accent); display: flex; align-items: center; gap: 6px; font-family: var(--font-head); }
+.mock-top .live::before { content:""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.mock-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.mcard { background: var(--glass); border: 1px solid var(--stroke); border-radius: 12px; padding: 13px; }
+.mcard .k { font-size: 10.5px; color: var(--faint); letter-spacing: .04em; text-transform: uppercase; }
+.mcard .v { font-family: var(--font-head); font-size: 22px; font-weight: 600; margin-top: 5px; letter-spacing: -.02em; }
+.mcard .v small { font-size: 12px; color: var(--accent); font-weight: 600; margin-left: 4px; }
+.mflow { margin-top: 10px; background: var(--glass); border: 1px solid var(--stroke); border-radius: 12px; padding: 14px 14px 16px; }
+.mflow .fhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.mflow .fhead span { font-size: 11px; color: var(--faint); font-family: var(--font-head); text-transform: uppercase; letter-spacing: .06em; }
+.mflow .nodes { display: flex; align-items: center; gap: 0; }
+.mnode { flex: 1; text-align: center; position: relative; }
+.mnode .ic { width: 34px; height: 34px; margin: 0 auto; border-radius: 10px; display: grid; place-items: center; background: var(--glass-2); border: 1px solid var(--stroke-2); font-size: 15px; color: var(--text); }
+.mnode.on .ic { background: var(--grad); border-color: transparent; box-shadow: 0 6px 18px -6px rgba(124,92,255,.9); }
+.mnode .lb { font-size: 9.5px; color: var(--faint); margin-top: 7px; }
+.mconn { flex: 0 0 auto; width: 26px; height: 2px; position: relative; background: var(--stroke-2); border-radius: 2px; overflow: hidden; }
+.mconn::after { content:""; position: absolute; inset: 0; width: 40%; background: var(--accent); animation: dash 1.8s linear infinite; box-shadow: 0 0 8px var(--accent); }
+@keyframes dash { from { transform: translateX(-100%);} to { transform: translateX(260%);} }
+.mbars { margin-top: 10px; background: var(--glass); border: 1px solid var(--stroke); border-radius: 12px; padding: 14px; }
+.mbars .brow { display: flex; align-items: flex-end; gap: 7px; height: 64px; }
+.mbars .brow i { flex: 1; background: var(--grad); border-radius: 4px 4px 0 0; display: block; opacity: .85; }
+.mbars .blabel { font-size: 10px; color: var(--faint); margin-top: 9px; display: flex; justify-content: space-between; }
+.mock-float { position: absolute; right: -14px; bottom: 40px; background: rgba(10,10,30,.85); border: 1px solid var(--stroke-2); backdrop-filter: blur(12px); border-radius: 14px; padding: 12px 15px; display: flex; align-items: center; gap: 11px; box-shadow: 0 20px 50px -16px rgba(0,0,0,.7); animation: floaty 5s ease-in-out infinite; }
+@keyframes floaty { 0%,100%{ transform: translateY(0);} 50%{ transform: translateY(-9px);} }
+.mock-float .fic { width: 36px; height: 36px; border-radius: 10px; background: rgba(200,255,61,.14); border: 1px solid rgba(200,255,61,.3); display: grid; place-items: center; color: var(--accent); }
+.mock-float .ft { font-family: var(--font-head); font-weight: 600; font-size: 14px; }
+.mock-float .fs { font-size: 11.5px; color: var(--muted); }
+.prob-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.prob-card { padding: 30px; border-radius: var(--r); border: 1px solid var(--stroke); background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01)); position: relative; overflow: hidden; }
+.prob-card .pn { font-family: var(--font-head); font-size: 13px; color: var(--faint); }
+.prob-card h3 { font-size: 21px; margin: 14px 0 10px; color: #ff9b8a; }
+.prob-card p { color: var(--muted); font-size: 15px; }
+.prob-ico { width: 48px; height: 48px; border-radius: 13px; margin-bottom: 16px; display: grid; place-items: center; color: #ff9b8a; background: rgba(255,90,70,.08); border: 1px solid rgba(255,120,100,.25); }
+.cost-strip { margin-top: 30px; display: flex; gap: 28px; flex-wrap: wrap; align-items: center; padding: 24px 30px; border-radius: var(--r); border: 1px dashed rgba(255,120,100,.35); background: rgba(255,90,70,.05); }
+.cost-strip .ci { display: flex; flex-direction: column; }
+.cost-strip .ci b { font-family: var(--font-head); font-size: 30px; color: #ff9b8a; letter-spacing: -.02em; }
+.cost-strip .ci span { font-size: 13.5px; color: var(--muted); }
+.sol { background: radial-gradient(80% 60% at 80% 0%, rgba(124,92,255,.12), transparent 60%); }
+.sol-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+.sol-points { display: flex; flex-direction: column; gap: 18px; margin-top: 36px; }
+.sol-point { display: flex; gap: 16px; align-items: flex-start; }
+.sol-point .chk { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 9px; background: var(--grad); display: grid; place-items: center; color: #fff; box-shadow: 0 6px 16px -6px rgba(124,92,255,.8); }
+.sol-point h4 { font-size: 17px; margin-bottom: 3px; }
+.sol-point p { color: var(--muted); font-size: 14.5px; }
+.svc-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+.svc-card { padding: 34px; border-radius: var(--r); border: 1px solid var(--stroke); background: var(--glass); backdrop-filter: blur(8px); position: relative; overflow: hidden; transition: transform .4s var(--ease), border-color .4s, box-shadow .4s; }
+.svc-card::after { content:""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(60% 60% at var(--mx,50%) var(--my,0%), rgba(124,92,255,.16), transparent 60%); opacity: 0; transition: opacity .4s; }
+.svc-card:hover { transform: translateY(-6px); border-color: var(--stroke-2); box-shadow: 0 30px 60px -30px rgba(0,0,0,.7); }
+.svc-card:hover::after { opacity: 1; }
+.svc-num { position: absolute; top: 26px; right: 30px; font-family: var(--font-head); font-size: 13px; color: var(--faint); }
+.svc-ico { width: 54px; height: 54px; border-radius: 15px; background: linear-gradient(160deg, rgba(124,92,255,.25), rgba(79,134,255,.12)); border: 1px solid var(--stroke-2); display: grid; place-items: center; color: var(--text); margin-bottom: 22px; }
+.svc-card h3 { font-size: 22px; margin-bottom: 11px; }
+.svc-card p { color: var(--muted); font-size: 15px; }
+.svc-tags { display: flex; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
+.svc-tags span { font-size: 12px; color: var(--muted); padding: 5px 11px; border-radius: 100px; white-space: nowrap; background: var(--glass-2); border: 1px solid var(--stroke); }
+.why { background: radial-gradient(70% 60% at 20% 100%, rgba(79,134,255,.1), transparent 60%); }
+.why-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.why-card { text-align: left; }
+.why-card .big { font-family: var(--font-head); font-size: 58px; font-weight: 600; letter-spacing: -.03em; line-height: 1; margin-bottom: 16px; }
+.why-card h3 { font-size: 20px; margin-bottom: 10px; }
+.why-card p { color: var(--muted); font-size: 15px; }
+.why-card .barline { height: 1px; background: var(--stroke); margin-bottom: 22px; position: relative; }
+.why-card .barline::after { content:""; position: absolute; left: 0; top: 0; height: 1px; width: 46px; background: var(--accent); }
+.steps { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.steps::before { content:""; position: absolute; top: 38px; left: 8%; right: 8%; height: 2px; background: linear-gradient(90deg, transparent, var(--violet), var(--blue), transparent); opacity: .5; }
+.step { position: relative; }
+.step .sphere { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-head); font-size: 26px; font-weight: 700; color: #fff; background: linear-gradient(160deg, var(--bg-3), var(--bg-2)); border: 1px solid var(--stroke-2); position: relative; margin-bottom: 26px; }
+.step .sphere::before { content:""; position: absolute; inset: -1px; border-radius: 50%; padding: 1px; background: var(--grad); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.step h3 { font-size: 23px; margin-bottom: 11px; }
+.step p { color: var(--muted); font-size: 15px; }
+.step .sdur { display: inline-block; margin-top: 16px; font-size: 12.5px; color: var(--accent); font-family: var(--font-head); padding: 4px 12px; border: 1px solid rgba(200,255,61,.3); border-radius: 100px; background: rgba(200,255,61,.06); }
+.contact { padding-bottom: clamp(90px,11vw,150px); }
+.contact-card { display: grid; grid-template-columns: .85fr 1fr; gap: 0; border-radius: 28px; overflow: hidden; border: 1px solid var(--stroke-2); background: linear-gradient(160deg, rgba(20,18,52,.7), rgba(10,10,30,.7)); backdrop-filter: blur(16px); box-shadow: 0 50px 100px -40px rgba(0,0,0,.8); }
+.contact-left { padding: 52px 46px; background: linear-gradient(160deg, rgba(124,92,255,.16), rgba(79,134,255,.06)); position: relative; }
+.contact-left h2 { font-size: clamp(30px,3.4vw,42px); margin-bottom: 18px; }
+.contact-left p { color: var(--muted); font-size: 15.5px; }
+.contact-perks { list-style: none; margin-top: 30px; display: flex; flex-direction: column; gap: 14px; }
+.contact-perks li { display: flex; gap: 12px; align-items: center; font-size: 14.5px; color: var(--text); }
+.contact-perks .cdot { width: 22px; height: 22px; border-radius: 7px; background: rgba(200,255,61,.14); border: 1px solid rgba(200,255,61,.3); display: grid; place-items: center; color: var(--accent); flex: 0 0 auto; }
+.contact-form { padding: 52px 46px; }
+.field { margin-bottom: 18px; }
+.field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 8px; font-weight: 600; font-family: var(--font-head); letter-spacing: .01em; }
+.field input, .field textarea { width: 100%; background: var(--glass); border: 1px solid var(--stroke); border-radius: 12px; padding: 14px 16px; color: var(--text); font-family: var(--font-body); font-size: 15px; transition: border-color .25s, box-shadow .25s, background .25s; resize: vertical; }
+.field input::placeholder, .field textarea::placeholder { color: var(--faint); }
+.field input:focus, .field textarea:focus { outline: none; border-color: var(--violet); background: var(--glass-2); box-shadow: 0 0 0 4px rgba(124,92,255,.15); }
+.field.err input, .field.err textarea { border-color: #ff7a6b; box-shadow: 0 0 0 4px rgba(255,120,100,.12); }
+.field .msg { font-size: 12px; color: #ff9b8a; margin-top: 6px; min-height: 0; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.contact-form .btn-primary { width: 100%; justify-content: center; margin-top: 8px; }
+.form-success { text-align: center; padding: 40px 10px; display: flex; flex-direction: column; align-items: center; }
+.form-success .scheck { width: 78px; height: 78px; border-radius: 50%; background: var(--grad); display: grid; place-items: center; margin-bottom: 24px; color: #fff; box-shadow: 0 16px 44px -10px rgba(124,92,255,.8); animation: pop .55s var(--ease) both; }
+.form-success h3 { font-size: 26px; margin-bottom: 12px; }
+.form-success p { color: var(--muted); font-size: 15px; max-width: 36ch; }
+.form-success .resend { margin-top: 24px; background: none; border: 0; color: var(--accent); font-family: var(--font-head); font-size: 14px; cursor: pointer; text-decoration: underline; }
+@keyframes pop { 0%{ transform: scale(.3); opacity: 0;} 60%{ transform: scale(1.12);} 100%{ transform: scale(1); opacity:1;} }
+.scheck svg { animation: drawcheck .5s .25s var(--ease) both; }
+@keyframes drawcheck { from { stroke-dashoffset: 40;} to { stroke-dashoffset: 0;} }
+.footer { border-top: 1px solid var(--stroke); padding: 50px 0 40px; margin-top: 40px; }
+.footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
+.footer .logo { font-size: 19px; }
+.footer-links { display: flex; gap: 26px; }
+.footer-links a { color: var(--muted); text-decoration: none; font-size: 14px; transition: color .25s; }
+.footer-links a:hover { color: var(--text); }
+.footer-copy { color: var(--faint); font-size: 13px; }
+.reveal-on .reveal { opacity: 0; transform: translateY(26px); }
+.reveal-on .reveal.in { opacity: 1; transform: none; transition: opacity .75s var(--ease), transform .75s var(--ease); }
+.reveal-on .reveal.in.d1 { transition-delay: .08s; }
+.reveal-on .reveal.in.d2 { transition-delay: .16s; }
+.reveal-on .reveal.in.d3 { transition-delay: .24s; }
+.reveal-on .reveal.revealed { opacity: 1 !important; transform: none !important; transition: none !important; }
+@media (max-width: 980px) {
+  .hero-split, .sol-grid, .contact-card, .hero-edito .edito-row { grid-template-columns: 1fr; }
+  .contact-left { padding: 40px 32px; }
+  .contact-form { padding: 36px 32px; }
+  .prob-grid, .why-grid, .steps, .svc-grid { grid-template-columns: 1fr; }
+  .steps::before { display: none; }
+  .nav-links { display: none; }
+  .burger { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 11px; background: var(--glass); border: 1px solid var(--stroke); color: var(--text); cursor: pointer; }
+  .hero { min-height: auto; padding-top: 130px; }
+  .mock-float { display: none; }
+}
+@media (max-width: 560px) {
+  .wrap { padding: 0 18px; }
+  .field-row { grid-template-columns: 1fr; }
+  .hero-trust .divider { display: none; }
+  .cost-strip { gap: 18px; }
+}
+  </style>
+</head>
+<body>
+  <div class="bg-field" aria-hidden="true">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+    <div class="grain"></div>
+  </div>
+  <div id="root"></div>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin="anonymous"></script>
+
+  <script type="text/babel">
+/* ── Ico helper ── */
+function Ico({ d, size = 18, sw = 1.7 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round">
+      {d}
+    </svg>
+  );
+}
+const I = {
+  bolt:  <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" />,
+  mail:  <><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></>,
+  doc:   <><path d="M14 3v5h5"/><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M9 13h6M9 17h6"/></>,
+  sync:  <><path d="M21 12a9 9 0 0 0-9-9 9 9 0 0 0-6.3 2.6L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9 9 0 0 0 6.3-2.6L21 16"/><path d="M21 21v-5h-5"/></>,
+  chart: <><path d="M3 3v18h18"/><path d="m7 14 3-3 3 3 5-6"/></>,
+  check: <path d="m20 6-11 11-5-5"/>,
+  loop:  <><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></>,
+  clock: <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></>,
+  alert: <><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></>,
+};
+
+/* ── Dashboard mockup ── */
+function DashMock({ wide }) {
+  return (
+    <div className="mock" style={wide ? { maxWidth: 720, margin: "0 auto" } : null}>
+      <div className="mock-top">
+        <div className="dotrow"><i/><i/><i/></div>
+        <span className="title">optimize · cockpit</span>
+        <span className="live">temps réel</span>
+      </div>
+      <div className="mock-grid">
+        <div className="mcard"><div className="k">Heures / semaine</div><div className="v">37<small>↑</small></div></div>
+        <div className="mcard"><div className="k">Tâches auto.</div><div className="v">1 284</div></div>
+        <div className="mcard"><div className="k">Erreurs</div><div className="v">0<small>%</small></div></div>
+      </div>
+      <div className="mflow">
+        <div className="fhead"><span>Flux · relances locataires</span><span>actif</span></div>
+        <div className="nodes">
+          <div className="mnode on"><div className="ic"><Ico d={I.doc} size={16}/></div><div className="lb">Détection</div></div>
+          <div className="mconn"></div>
+          <div className="mnode on"><div className="ic"><Ico d={I.bolt} size={16}/></div><div className="lb">Traitement</div></div>
+          <div className="mconn"></div>
+          <div className="mnode on"><div className="ic"><Ico d={I.mail} size={16}/></div><div className="lb">Relance</div></div>
+          <div className="mconn"></div>
+          <div className="mnode"><div className="ic"><Ico d={I.check} size={16}/></div><div className="lb">Suivi</div></div>
+        </div>
+      </div>
+      <div className="mbars">
+        <div className="brow">
+          {[40,58,46,72,64,88,76].map((h,i)=>(<i key={i} style={{height:h+"%"}}/>))}
+        </div>
+        <div className="blabel"><span>Lun</span><span>Productivité +320%</span><span>Dim</span></div>
+      </div>
+      <div className="mock-float">
+        <div className="fic"><Ico d={I.bolt} size={18}/></div>
+        <div>
+          <div className="ft">+12 h économisées</div>
+          <div className="fs">cette semaine</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── Hero sub-components ── */
+const HeroBadge = () => (
+  <div className="badge-pill reveal">
+    <span className="dot"></span>
+    Automatisation pour l'immobilier
+    <span className="tag">Sur mesure</span>
+  </div>
+);
+
+const HeroTrust = () => (
+  <div className="hero-trust reveal d3">
+    <div className="stat"><b>30h+</b><span>économisées / mois</span></div>
+    <div className="divider"></div>
+    <div className="stat"><b>−40%</b><span>de coûts opérationnels</span></div>
+    <div className="divider"></div>
+    <div className="stat"><b>0</b><span>erreur de saisie</span></div>
+  </div>
+);
+
+const CTAs = () => (
+  <div className="hero-cta reveal d2">
+    <a href="#contact" className="btn btn-primary">Parlons de votre projet <span className="arrow">→</span></a>
+    <a href="#services" className="btn btn-ghost">Voir nos services</a>
+  </div>
+);
+
+function HeroSplit() {
+  return (
+    <div className="hero-split">
+      <div>
+        <HeroBadge/>
+        <h1 className="reveal">L'immobilier qui <span className="gradient-text">tourne tout seul.</span></h1>
+        <p className="lead sub reveal d1">Optimize conçoit des automatisations sur mesure pour les agences, promoteurs et gestionnaires de biens. Vous récupérez votre temps, vos équipes se concentrent sur l'essentiel.</p>
+        <CTAs/>
+        <HeroTrust/>
+      </div>
+      <DashMock/>
+    </div>
+  );
+}
+
+function Hero() {
+  return (
+    <section className="hero" id="accueil">
+      <div className="wrap"><HeroSplit/></div>
+    </section>
+  );
+}
+
+/* ── Nav ── */
+function Nav() {
+  const [scrolled, setScrolled] = React.useState(false);
+  React.useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 30);
+    on(); window.addEventListener("scroll", on);
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+  return (
+    <nav className={"nav" + (scrolled ? " scrolled" : "")}>
+      <div className="wrap nav-inner">
+        <a href="#accueil" className="logo"><span className="mark"></span>Optimize</a>
+        <div className="nav-links">
+          <a href="#probleme">Le problème</a>
+          <a href="#solution">La solution</a>
+          <a href="#services">Services</a>
+          <a href="#process">Méthode</a>
+        </div>
+        <div className="nav-cta-wrap">
+          <a href="#contact" className="btn btn-primary">Parlons-en <span className="arrow">→</span></a>
+        </div>
+      </div>
+    </nav>
+  );
+}
+
+/* ── Problème ── */
+function Probleme() {
+  const items = [
+    { ic: I.loop, n: "01", t: "Tâches répétitives", p: "Relances, saisies, copier-coller entre logiciels… Vos équipes passent des heures sur des gestes sans valeur." },
+    { ic: I.clock, n: "02", t: "Temps qui s'envole", p: "Un rapport mensuel, un dossier locataire, un mandat : autant de process manuels qui s'accumulent semaine après semaine." },
+    { ic: I.alert, n: "03", t: "Erreurs humaines", p: "Une donnée mal recopiée, une relance oubliée, un document perdu. Chaque erreur coûte du temps — et de la crédibilité." },
+  ];
+  return (
+    <section className="section-pad" id="probleme">
+      <div className="wrap">
+        <div className="section-head reveal">
+          <span className="eyebrow">Le constat</span>
+          <h2>Votre métier, c'est l'immobilier.<br/>Pas la paperasse.</h2>
+          <p className="lead">Sans automatisation, les agences et gestionnaires perdent un temps considérable sur des tâches que personne n'aime faire — et qui ralentissent toute l'entreprise.</p>
+        </div>
+        <div className="prob-grid">
+          {items.map((it, i) => (
+            <div key={i} className={"prob-card reveal d" + (i+1)}>
+              <div className="prob-ico"><Ico d={it.ic} size={22}/></div>
+              <div className="pn">{it.n}</div>
+              <h3>{it.t}</h3>
+              <p>{it.p}</p>
+            </div>
+          ))}
+        </div>
+        <div className="cost-strip reveal d2">
+          <div className="ci"><b>13h</b><span>perdues par semaine et par collaborateur</span></div>
+          <div className="ci"><b>1 sur 5</b><span>relances oubliées en moyenne</span></div>
+          <div className="ci"><b>−</b><span>de temps pour vos clients et vos ventes</span></div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── Solution ── */
+function Solution() {
+  const pts = [
+    { t: "Automatisation des processus", p: "On cartographie vos tâches répétitives et on les automatise de bout en bout, dans vos outils actuels." },
+    { t: "Gain de temps immédiat", p: "Vos équipes récupèrent des dizaines d'heures par mois pour se consacrer au relationnel et aux ventes." },
+    { t: "Réduction des coûts", p: "Moins d'heures sur l'administratif, moins d'erreurs à corriger : votre rentabilité opérationnelle grimpe." },
+  ];
+  return (
+    <section className="section-pad sol" id="solution">
+      <div className="wrap">
+        <div className="sol-grid">
+          <div className="reveal"><DashMock/></div>
+          <div>
+            <span className="eyebrow reveal">La solution Optimize</span>
+            <h2 className="reveal d1" style={{fontSize:"clamp(32px,4vw,50px)", margin:"18px 0 16px"}}>
+              On branche l'automatisation. <span className="gradient-text">Vous récupérez votre temps.</span>
+            </h2>
+            <p className="lead reveal d1">Optimize transforme vos process manuels en flux automatisés, fiables et sur mesure — sans changer vos habitudes ni vos logiciels.</p>
+            <div className="sol-points">
+              {pts.map((p, i) => (
+                <div key={i} className={"sol-point reveal d" + (i+1)}>
+                  <span className="chk"><Ico d={I.check} size={16}/></span>
+                  <div><h4>{p.t}</h4><p>{p.p}</p></div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── Services ── */
+function Services() {
+  const svc = [
+    { ic: I.mail, t: "Relances clients automatisées", p: "Loyers, échéances, documents manquants : vos relances partent au bon moment, au bon contact, sans intervention.", tags: ["Email & SMS", "Scénarios", "Suivi"] },
+    { ic: I.chart, t: "Génération de rapports", p: "Reportings de gestion, tableaux de bord, bilans mensuels générés automatiquement à partir de vos données.", tags: ["Rapports PDF", "Dashboards", "Planifiés"] },
+    { ic: I.doc, t: "Traitement des documents", p: "Baux, mandats, états des lieux : extraction, classement et archivage automatiques de vos documents.", tags: ["OCR", "Classement", "Signature"] },
+    { ic: I.sync, t: "Synchronisation des outils", p: "Votre CRM, votre logiciel de gestion et vos portails communiquent enfin entre eux, en temps réel.", tags: ["CRM", "API", "Temps réel"] },
+  ];
+  return (
+    <section className="section-pad" id="services">
+      <div className="wrap">
+        <div className="section-head reveal">
+          <span className="eyebrow">Nos services</span>
+          <h2>Des automatisations qui<br/>travaillent pour vous.</h2>
+          <p className="lead">Quatre leviers concrets, pensés pour le quotidien des professionnels de l'immobilier.</p>
+        </div>
+        <div className="svc-grid">
+          {svc.map((s, i) => (
+            <div key={i} className={"svc-card reveal d" + ((i%2)+1)}
+              onMouseMove={(e)=>{const r=e.currentTarget.getBoundingClientRect();
+                e.currentTarget.style.setProperty('--mx',((e.clientX-r.left)/r.width*100)+'%');
+                e.currentTarget.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%');}}>
+              <span className="svc-num">0{i+1}</span>
+              <div className="svc-ico"><Ico d={s.ic} size={24}/></div>
+              <h3>{s.t}</h3>
+              <p>{s.p}</p>
+              <div className="svc-tags">{s.tags.map((t,j)=><span key={j}>{t}</span>)}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── Pourquoi ── */
+function Pourquoi() {
+  const w = [
+    { big: "100%", t: "Sur mesure", p: "Aucune solution générique. On automatise vos process, dans vos outils, à votre façon de travailler." },
+    { big: "0", t: "Changement subi", p: "Vos équipes gardent leurs logiciels et leurs habitudes. L'automatisation s'installe en coulisses." },
+    { big: "ROI", t: "Mesurable, vite", p: "On suit les heures gagnées et les coûts évités. La valeur se voit dès les premières semaines." },
+  ];
+  return (
+    <section className="section-pad why">
+      <div className="wrap">
+        <div className="section-head reveal">
+          <span className="eyebrow">Pourquoi Optimize</span>
+          <h2>Un partenaire, pas<br/>un logiciel de plus.</h2>
+        </div>
+        <div className="why-grid">
+          {w.map((c, i) => (
+            <div key={i} className={"why-card reveal d" + (i+1)}>
+              <div className="big gradient-text">{c.big}</div>
+              <div className="barline"></div>
+              <h3>{c.t}</h3>
+              <p>{c.p}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── Process ── */
+function Process() {
+  const steps = [
+    { n: "1", t: "Audit", p: "On analyse votre quotidien et on identifie les tâches à fort potentiel d'automatisation.", d: "Semaine 1" },
+    { n: "2", t: "Mise en place", p: "On conçoit et déploie vos automatisations sur mesure, intégrées à vos outils existants.", d: "Semaines 2 à 4" },
+    { n: "3", t: "Suivi", p: "On mesure les gains, on ajuste et on fait évoluer vos flux au fil de votre croissance.", d: "En continu" },
+  ];
+  return (
+    <section className="section-pad" id="process">
+      <div className="wrap">
+        <div className="section-head reveal">
+          <span className="eyebrow">Comment ça marche</span>
+          <h2>Trois étapes. Zéro friction.</h2>
+        </div>
+        <div className="steps">
+          {steps.map((s, i) => (
+            <div key={i} className={"step reveal d" + (i+1)}>
+              <div className="sphere">{s.n}</div>
+              <h3>{s.t}</h3>
+              <p>{s.p}</p>
+              <span className="sdur">{s.d}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── Contact ── */
+function Contact() {
+  const [f, setF] = React.useState({ nom: "", email: "", entreprise: "", message: "" });
+  const [errs, setErrs] = React.useState({});
+  const [sent, setSent] = React.useState(false);
+  const upd = (k) => (e) => { setF({ ...f, [k]: e.target.value }); if (errs[k]) setErrs({ ...errs, [k]: null }); };
+  const submit = (e) => {
+    e.preventDefault();
+    const er = {};
+    if (!f.nom.trim()) er.nom = "Indiquez votre nom.";
+    if (!f.email.trim()) er.email = "Indiquez votre email.";
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) er.email = "Email invalide.";
+    if (!f.message.trim()) er.message = "Décrivez votre besoin en quelques mots.";
+    setErrs(er);
+    if (Object.keys(er).length === 0) setSent(true);
+  };
+  const reset = () => { setF({ nom:"", email:"", entreprise:"", message:"" }); setErrs({}); setSent(false); };
+  return (
+    <section className="section-pad contact" id="contact">
+      <div className="wrap">
+        <div className="contact-card reveal">
+          <div className="contact-left">
+            <span className="eyebrow">Contact</span>
+            <h2 style={{marginTop:14}}>Parlons de votre projet.</h2>
+            <p>Dites-nous où vous perdez du temps. On vous montre ce qu'Optimize peut automatiser — gratuitement et sans engagement.</p>
+            <ul className="contact-perks">
+              <li><span className="cdot"><Ico d={I.check} size={13}/></span> Audit offert de vos process</li>
+              <li><span className="cdot"><Ico d={I.check} size={13}/></span> Réponse sous 24 h</li>
+              <li><span className="cdot"><Ico d={I.check} size={13}/></span> Sans engagement</li>
+            </ul>
+          </div>
+          <div className="contact-form">
+            {sent ? (
+              <div className="form-success">
+                <div className="scheck">
+                  <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6"
+                    strokeLinecap="round" strokeLinejoin="round" style={{strokeDasharray:40}}>
+                    <path d="m20 6-11 11-5-5"/></svg>
+                </div>
+                <h3>Message bien reçu !</h3>
+                <p>Merci {f.nom.split(" ")[0] || ""}. Notre équipe revient vers vous sous 24 heures pour planifier votre audit.</p>
+                <button className="resend" onClick={reset}>Envoyer un autre message</button>
+              </div>
+            ) : (
+              <form onSubmit={submit} noValidate>
+                <div className="field-row">
+                  <div className={"field" + (errs.nom ? " err" : "")}>
+                    <label>Nom</label>
+                    <input value={f.nom} onChange={upd("nom")} placeholder="Votre nom"/>
+                    {errs.nom && <div className="msg">{errs.nom}</div>}
+                  </div>
+                  <div className={"field" + (errs.email ? " err" : "")}>
+                    <label>Email</label>
+                    <input value={f.email} onChange={upd("email")} placeholder="vous@agence.fr"/>
+                    {errs.email && <div className="msg">{errs.email}</div>}
+                  </div>
+                </div>
+                <div className="field">
+                  <label>Entreprise</label>
+                  <input value={f.entreprise} onChange={upd("entreprise")} placeholder="Nom de votre agence ou société"/>
+                </div>
+                <div className={"field" + (errs.message ? " err" : "")}>
+                  <label>Message</label>
+                  <textarea rows="4" value={f.message} onChange={upd("message")} placeholder="Quelles tâches aimeriez-vous automatiser ?"></textarea>
+                  {errs.message && <div className="msg">{errs.message}</div>}
+                </div>
+                <button type="submit" className="btn btn-primary">Envoyer ma demande <span className="arrow">→</span></button>
+              </form>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── Footer ── */
+function Footer() {
+  return (
+    <footer className="footer">
+      <div className="wrap footer-inner">
+        <a href="#accueil" className="logo"><span className="mark"></span>Optimize</a>
+        <div className="footer-links">
+          <a href="#solution">Solution</a>
+          <a href="#services">Services</a>
+          <a href="#process">Méthode</a>
+          <a href="#contact">Contact</a>
+        </div>
+        <div className="footer-copy">© 2026 Optimize — Automatisation pour l'immobilier</div>
+      </div>
+    </footer>
+  );
+}
+
+/* ── Scroll reveal ── */
+function useReveal() {
+  React.useEffect(() => {
+    document.documentElement.classList.add("reveal-on");
+    const reveal = (el) => {
+      el.classList.add("in");
+      setTimeout(() => el.classList.add("revealed"), 1000);
+    };
+    const check = () => {
+      const h = window.innerHeight || document.documentElement.clientHeight;
+      document.querySelectorAll(".reveal:not(.in)").forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.top < h * 0.9 && r.bottom > 0) reveal(el);
+      });
+    };
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+    const safety = setTimeout(() => {
+      document.querySelectorAll(".reveal:not(.revealed)").forEach((el) => el.classList.add("revealed"));
+    }, 3000);
+    return () => {
+      window.removeEventListener("scroll", check);
+      window.removeEventListener("resize", check);
+      clearTimeout(safety);
+    };
+  });
+}
+
+/* ── App ── */
+function App() {
+  useReveal();
+  return (
+    <React.Fragment>
+      <Nav/>
+      <Hero/>
+      <Probleme/>
+      <Solution/>
+      <Services/>
+      <Pourquoi/>
+      <Process/>
+      <Contact/>
+      <Footer/>
+    </React.Fragment>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+  </script>
+</body>
+</html>
